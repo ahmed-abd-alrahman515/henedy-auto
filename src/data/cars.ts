@@ -3,9 +3,55 @@ import type { Car } from "./types";
 /**
  * Cars shown on the site, in display order. Texts come from the approved content file
  * (Heneidy-Website-Content/ar-EG.json). Each car gets its own page at /cars/<slug>.
- * status and specs stay empty until sales confirms them.
+ * status and specs stay empty until sales confirms them. mercedes-c180 is "unavailable" as a placeholder
+ * the owner asked for (2027-01-01) until the stock list is confirmed.
  */
 export const cars: Car[] = [
+  {
+    slug: "fortuner-2021",
+    name: "تويوتا فورتشنر",
+    brand: "Toyota",
+    model: "FORTUNER",
+    color: "سوداء",
+    status: "available",
+    description: "فورتشنر سوداء موديل 2021 بمحرك 4000 سي سي، والرخصة سنتين. شوفها من الأمام والخلف قدام المعرض، واسألنا عن العداد والسعر على واتساب.",
+    cta: "اسأل عن الفورتشنر 2021",
+    message: "السلام عليكم، شفت تويوتا فورتشنر 2021 (لون سوداء) على موقع هنيدي أوتو. هل لسه متاحة؟ ممكن أعرف العداد والسعر؟",
+    coverAlt: "تويوتا فورتشنر 2021 سوداء من الأمام بزاوية جانبية قدام واجهة هنيدي أوتو",
+    specs: { year: 2021, engineCc: 4000, license: "سنتين" },
+    images: [
+      { src: "/media/cars/fortuner-2021/01.webp", width: 1280, height: 1030, kind: "exterior" },
+      { src: "/media/cars/fortuner-2021/02.webp", width: 1280, height: 1092, kind: "exterior" },
+      { src: "/media/cars/fortuner-2021/03.webp", width: 1280, height: 987, kind: "exterior" },
+      { src: "/media/cars/fortuner-2021/04.webp", width: 1280, height: 887, kind: "exterior" },
+      { src: "/media/cars/fortuner-2021/05.webp", width: 1280, height: 920, kind: "exterior" },
+    ],
+  },
+  {
+    slug: "lexus-lx570",
+    name: "لكزس LX570",
+    brand: "Lexus",
+    model: "LX570",
+    color: "رمادية",
+    status: "available",
+    description: "لكزس LX570 موديل 2021 فئة سبورت، العداد 50,000 كم وصيانات توكيل والرخصة 3 سنين. افتح صور الصالون البيج والكونسول، واسألنا عن السعر على واتساب.",
+    cta: "اسأل عن اللكزس LX570",
+    message: "السلام عليكم، شفت لكزس LX570 موديل 2021 (لون رمادية) على موقع هنيدي أوتو. هل لسه متاحة؟ ممكن أعرف السعر وميعاد معاينة؟",
+    coverAlt: "لكزس LX570 رمادية من الأمام بزاوية جانبية قدام واجهة هنيدي أوتو",
+    specs: { year: 2021, trim: "سبورت", mileageKm: 50000, license: "3 سنين", service: "صيانات توكيل" },
+    images: [
+      { src: "/media/cars/lexus-lx570/01.webp", width: 1600, height: 1200, kind: "exterior" },
+      { src: "/media/cars/lexus-lx570/02.webp", width: 1600, height: 1464, kind: "exterior" },
+      { src: "/media/cars/lexus-lx570/03.webp", width: 1600, height: 1200, kind: "exterior" },
+      { src: "/media/cars/lexus-lx570/04.webp", width: 1600, height: 1205, kind: "exterior" },
+      { src: "/media/cars/lexus-lx570/05.webp", width: 1600, height: 1200, kind: "interior" },
+      { src: "/media/cars/lexus-lx570/06.webp", width: 1600, height: 1200, kind: "interior" },
+      { src: "/media/cars/lexus-lx570/07.webp", width: 1600, height: 1200, kind: "interior" },
+      { src: "/media/cars/lexus-lx570/08.webp", width: 1600, height: 1200, kind: "interior" },
+      { src: "/media/cars/lexus-lx570/09.webp", width: 1600, height: 1200, kind: "detail" },
+      { src: "/media/cars/lexus-lx570/10.webp", width: 1600, height: 1200, kind: "interior" },
+    ],
+  },
   {
     slug: "land-cruiser",
     name: "تويوتا لاند كروزر",
@@ -130,7 +176,7 @@ export const cars: Car[] = [
     brand: "Mercedes-Benz",
     model: "C180",
     color: "رمادية",
-    status: "unknown",
+    status: "unavailable",
     description: "مهتم بالـ C180 الرمادية؟ اطلب صور الصالون والعداد، واسأل عن سنة الموديل والسعر قبل المعاينة.",
     cta: "اطلب تفاصيل C180",
     message: "السلام عليكم، شفت مرسيدس بنز C180 (لون رمادية) على موقع هنيدي أوتو. هل لسه متاحة؟ ممكن أعرف سنة الموديل والعداد والسعر؟ وممكن صور الصالون؟",

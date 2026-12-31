@@ -15,7 +15,7 @@ const abs = (path: string) => `${base()}${path}`;
 
 const statusText: Record<Car["status"], string> = {
   available: "متاحة",
-  sold: "اتباعت",
+  unavailable: "غير متوفرة حاليًا",
   unknown: "التوافر بيتأكد على واتساب قبل الزيارة",
 };
 
@@ -50,17 +50,17 @@ export function homeMarkdown(): string {
   return [
     `# ${site.name} (${site.nameEn})`,
     "",
-    `> ${site.name} معرض سيارات في ${site.address.locality}، ${site.address.region}، بيبيع ${site.sells.join(" و")}. متخصص في تويوتا، خصوصًا لاند كروزر وفورتشنر، ومعاه اختيارات من مرسيدس بنز.`,
+    `> ${site.name} معرض سيارات في ${site.address.locality}، ${site.address.region}، بيبيع ${site.sells.join(" و")}. متخصص في تويوتا، خصوصًا لاند كروزر وفورتشنر، ومعاه اختيارات من لكزس ومرسيدس بنز.`,
     "",
     `أسماء تانية للمعرض: ${site.searchNames.join("، ")}. الاسم المكتوب على اليافطة «${site.alternateName}» وعليها شعار MH.`,
     "",
     "## العربيات المعروضة",
     "",
-    ...cars.filter((c) => c.status !== "sold").map(carLine),
+    ...cars.filter((c) => c.status !== "unavailable").map(carLine),
     "",
     `كل العربيات: ${abs("/cars")}`,
     "",
-    "السعر والعداد وسنة الموديل بيتأكدوا من فريق المبيعات على واتساب، ومش منشورين على الموقع لحد ما يتأكدوا.",
+    "البيانات اللي اتأكدت من المعرض منشورة في صفحة كل عربية، والسعر بيتأكد من فريق المبيعات على واتساب.",
     "",
     contactBlock(),
     "",
@@ -71,8 +71,8 @@ export function homeMarkdown(): string {
 }
 
 export function carsMarkdown(): string {
-  const onShow = cars.filter((c) => c.status !== "sold");
-  const sold = cars.filter((c) => c.status === "sold");
+  const onShow = cars.filter((c) => c.status !== "unavailable");
+  const sold = cars.filter((c) => c.status === "unavailable");
   return [
     `# سيارات ${site.name} في ${site.address.locality}`,
     "",
@@ -81,7 +81,7 @@ export function carsMarkdown(): string {
     "## المعروضة",
     "",
     ...onShow.map(carLine),
-    ...(sold.length ? ["", "## اتباعت", "", ...sold.map(carLine)] : []),
+    ...(sold.length ? ["", "## غير متوفرة حاليًا", "", ...sold.map(carLine)] : []),
     "",
     contactBlock(),
   ].join("\n");
@@ -102,6 +102,8 @@ export function carMarkdown(slug: string): string | null {
     s.engineCc && `- سعة المحرك: ${num.format(s.engineCc)} سي سي`,
     s.transmission && `- ناقل الحركة: ${s.transmission}`,
     s.drivetrain && `- نوع الدفع: ${s.drivetrain}`,
+    s.license && `- الرخصة: ${s.license}`,
+    s.service && `- الصيانة: ${s.service}`,
     `- اللون: ${car.color}`,
     s.priceEgp && `- السعر: ${num.format(s.priceEgp)} جنيه`,
   ].filter(Boolean);
@@ -110,7 +112,7 @@ export function carMarkdown(slug: string): string | null {
     "",
     `> في معرض ${site.name}، ${fullAddress}. الحالة: ${statusText[car.status]}.`,
     "",
-    car.status === "sold" ? "العربية دي اتباعت. اسأل على واتساب عن أقرب اختيار متاح." : car.description,
+    car.status === "unavailable" ? "العربية دي مش متوفرة دلوقتي. اسأل على واتساب عن أقرب اختيار متاح." : car.description,
     "",
     "## البيانات المؤكدة",
     "",
@@ -137,7 +139,7 @@ export function llmsTxt(): string {
   return [
     `# ${site.name} (${site.nameEn})`,
     "",
-    `> معرض سيارات في ${fullAddress}، مصر. بيبيع ${site.sells.join(" و")}، متخصص في تويوتا (لاند كروزر، فورتشنر، كورولا) ومعاه مرسيدس بنز. Car showroom in Nasr City, Cairo, Egypt, selling new and used cars, specialising in Toyota with Mercedes-Benz options.`,
+    `> معرض سيارات في ${fullAddress}، مصر. بيبيع ${site.sells.join(" و")}، متخصص في تويوتا (لاند كروزر، فورتشنر، كورولا) ومعاه لكزس ومرسيدس بنز. Car showroom in Nasr City, Cairo, Egypt, selling new and used cars, specialising in Toyota with Lexus and Mercedes-Benz options.`,
     "",
     `التليفون وواتساب: ${site.phoneIntl}. الأسعار والتوافر بيتأكدوا على واتساب، والموقع مش بينشر أسعار أو تقييمات غير مؤكدة.`,
     "",
@@ -186,8 +188,8 @@ function documents(): Doc[] {
     {
       title: `${site.name} (${site.nameEn})`,
       url: abs("/"),
-      text: `${site.name} معرض سيارات في ${site.address.locality}، ${site.address.region}، بيبيع ${site.sells.join(" و")}. متخصص في تويوتا، خصوصًا لاند كروزر وفورتشنر، ومعاه اختيارات من مرسيدس بنز.`,
-      keys: `${site.searchNames.join(" ")} عربيات معرض عربيات car showroom dealer Nasr City Cairo Toyota Mercedes used new`,
+      text: `${site.name} معرض سيارات في ${site.address.locality}، ${site.address.region}، بيبيع ${site.sells.join(" و")}. متخصص في تويوتا، خصوصًا لاند كروزر وفورتشنر، ومعاه اختيارات من لكزس ومرسيدس بنز.`,
+      keys: `${site.searchNames.join(" ")} عربيات معرض عربيات car showroom dealer Nasr City Cairo Toyota Lexus Mercedes used new`,
     },
     {
       title: "التواصل والمعاينة",
@@ -206,7 +208,7 @@ function documents(): Doc[] {
       title: `${c.name} ${c.color} (${carLatinName(c)})`,
       url: abs(`/cars/${c.slug}`),
       text: `${statusText[c.status]}. ${c.description}`,
-      keys: `${c.name} ${c.color} ${carLatinName(c)} ${c.model} ${c.brand} عربية سيارة للبيع for sale`,
+      keys: `${c.name} ${c.color} ${carLatinName(c)} ${c.model} ${c.brand} ${c.brand === "Lexus" ? "ليكزس لكسز" : ""} ${c.specs.year ?? ""} عربية سيارة للبيع for sale`,
     })),
     ...faqs.map((f) => ({ title: f.q, url: abs("/#faq"), text: f.a, keys: "" })),
   ];

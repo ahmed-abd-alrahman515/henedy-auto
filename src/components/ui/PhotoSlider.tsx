@@ -13,7 +13,18 @@ const AUTOPLAY_MS = 5500;
  * Calm photo slider: one photo at a time, slow auto-advance that stops for good once the
  * visitor touches it (and never runs with reduced motion).
  */
-export function PhotoSlider({ slides, label, sizes }: { slides: Slide[]; label: string; sizes: string }) {
+export function PhotoSlider({
+  slides,
+  label,
+  sizes,
+  fit = "cover",
+}: {
+  slides: Slide[];
+  label: string;
+  sizes: string;
+  /** contain = the whole photo is shown over a blurred copy of itself (portrait and landscape mixed) */
+  fit?: "cover" | "contain";
+}) {
   const [viewport, c] = useCarousel({ loop: true, align: "center" });
   const [stopped, setStopped] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -61,7 +72,11 @@ export function PhotoSlider({ slides, label, sizes }: { slides: Slide[]; label: 
               aria-label={`${i + 1} من ${slides.length}`}
               aria-hidden={i !== c.selected}
             >
-              <Image src={s.src} alt={s.alt} fill sizes={sizes} className="object-cover" />
+              {fit === "contain" && (
+                // same src and sizes as the photo, so the browser fetches it once
+                <Image src={s.src} alt="" aria-hidden fill sizes={sizes} className="scale-110 object-cover opacity-45 blur-2xl" />
+              )}
+              <Image src={s.src} alt={s.alt} fill sizes={sizes} className={fit === "contain" ? "object-contain" : "object-cover"} />
             </li>
           ))}
         </ul>

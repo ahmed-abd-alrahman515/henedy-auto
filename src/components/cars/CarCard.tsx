@@ -9,14 +9,14 @@ import { WhatsAppIcon } from "@/components/ui/SocialIcons";
 export const statusLabel: Record<CarStatus, string> = {
   available: "متاحة للمعاينة",
   unknown: "اسأل عن التوافر",
-  sold: "تم البيع",
+  unavailable: "غير متوفرة حاليًا",
 };
 
 export function StatusBadge({ status, className = "" }: { status: CarStatus; className?: string }) {
   const tone =
     status === "available"
       ? "bg-gold-grad text-on-gold"
-      : status === "sold"
+      : status === "unavailable"
         ? "bg-paper text-ink"
         : "border border-paper/25 bg-ink/55 text-paper backdrop-blur-md";
   return (
@@ -32,7 +32,7 @@ export const carHref = (car: Car) => `/cars/${car.slug}`;
 /** A car in a grid: photo and name open the car page, the WhatsApp button sends its ready message. */
 export function CarCard({ car, priority = false }: { car: Car; priority?: boolean }) {
   const cover = car.images[0];
-  const sold = car.status === "sold";
+  const sold = car.status === "unavailable";
 
   return (
     <article className="card-lux group flex w-full flex-col overflow-hidden rounded-3xl shadow-[0_30px_60px_-40px_rgb(0_0_0/0.7)]">
@@ -75,7 +75,7 @@ export function CarCard({ car, priority = false }: { car: Car; priority?: boolea
           </Link>
         </h3>
         <p className="mt-2 line-clamp-2 text-[0.95rem] leading-relaxed text-paper/70">
-          {sold ? "العربية دي اتباعت. لو بتدور على نفس الموديل، اسألنا عن أقرب اختيار متاح." : car.description}
+          {sold ? "العربية دي مش متوفرة دلوقتي. لو بتدور على نفس الموديل، اسألنا عن أقرب اختيار متاح." : car.description}
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-2.5 pt-1 sm:mt-auto">

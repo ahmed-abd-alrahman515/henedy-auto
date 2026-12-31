@@ -19,7 +19,7 @@ export function visitMessage(carLabel: string, day?: string) {
 }
 
 export function similarMessage(car: Car) {
-  return `السلام عليكم، شفت إن ${car.name} (لون ${car.color}) اتباعت. هل عندكم نفس الموديل أو اختيار قريب منه؟`;
+  return `السلام عليكم، شفت إن ${car.name} (لون ${car.color}) مش متوفرة دلوقتي. هل عندكم نفس الموديل أو اختيار قريب منه؟`;
 }
 
 export function requestMessage(model: string, budget?: string) {

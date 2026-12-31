@@ -10,9 +10,30 @@ SCR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".work")
 A = "all/"
 C = "Abu-Heneidy-Corolla-1/"
 F = "Abu-Heneidy-Fortuner/"
+B = "toyota-fernotshar-black/"
+L = "LX570/"
 
 # kind: ext = exterior, int = interior, det = detail
 CARS = {
+    "fortuner-2021": [
+        (B + "de6121d7-b8b6-496a-94f3-5ae1b9b519c2.jfif", "ext"),
+        (B + "b5f8c7ee-ae19-4e55-8805-21beba7e8f65.jfif", "ext"),
+        (B + "693ec91c-252a-4f8b-af0b-7d68ef92eb1d.jfif", "ext"),
+        (B + "6dbae87c-1708-4693-b056-8f9ca027b418.jfif", "ext"),
+        (B + "464a0c27-ae75-4736-a779-78c6332f9393.jfif", "ext"),
+    ],
+    "lexus-lx570": [
+        (L + "895922097_1127551333471361_3132521701162731927_n.jpg", "ext"),
+        (L + "895877546_1127549830138178_1272908336059894151_n.jpg", "ext"),
+        (L + "897040476_1127550586804769_410812212938679675_n.jpg", "ext"),
+        (L + "897087422_1127549836804844_436733435984442645_n.jpg", "ext"),
+        (L + "897252716_1127550993471395_2657384448907396700_n.jpg", "int"),
+        (L + "896205581_1127550970138064_2032596885611291250_n.jpg", "int"),
+        (L + "899630971_1127550910138070_287954211970977129_n.jpg", "int"),
+        (L + "897308894_1127550740138087_8401713643352358654_n.jpg", "int"),
+        (L + "897040483_1127551130138048_6628517720400601077_n.jpg", "det"),
+        (L + "895429906_1127550566804771_1386556628416286160_n.jpg", "int"),
+    ],
     "mercedes-e250": [
         (A + "96a313fa-cc86-493f-9799-3175705a83d0.jfif", "ext"),
         (A + "e307cfc1-0bf9-49d8-ba55-ec38700c26b7.jfif", "ext"),
@@ -140,6 +161,7 @@ for i, rel in enumerate(HERO_P, 1):
 save_webp(load(C + "MH-Corolla-05.png"), f"{OUT}/showroom/facade-day.webp", 1440, 84)
 save_webp(load(F + "MH-Fortuner-06.png"), f"{OUT}/showroom/facade-night.webp", 1440, 84)
 save_webp(load(A + "e307cfc1-0bf9-49d8-ba55-ec38700c26b7.jfif"), f"{OUT}/showroom/mh-sign.webp", 1280, 84)
+save_webp(load("عن-هنيدي-اوتوا/b09601ae-b432-4340-bf2a-7f133219da4b.jfif"), f"{OUT}/showroom/corolla-headlight.webp", 1200)
 
 # Approved MH logo, extracted from the brand guide (dark variant: white + gold on black)
 doc = fitz.open(f"{SRC}/Abu-Heneidy-Auto-Guide.pdf")

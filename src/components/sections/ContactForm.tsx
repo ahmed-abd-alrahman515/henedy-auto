@@ -187,7 +187,7 @@ export function ContactForm({ defaultTopic = "car", defaultCar = "", title = "ج
             <select {...props(f, first)} className={`${cls(f)} h-12`}>
               <option value="">اختار العربية</option>
               {cars
-                .filter((c) => c.status !== "sold")
+                .filter((c) => c.status !== "unavailable")
                 .map((c) => (
                   <option key={c.slug} value={c.slug}>
                     {carLabel(c)}

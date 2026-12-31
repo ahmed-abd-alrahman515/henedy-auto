@@ -6,8 +6,11 @@ import { ButtonLink } from "@/components/ui/Button";
 import { WhatsAppIcon } from "@/components/ui/SocialIcons";
 import { HeroCarousel, HeroControls, type HeroSlide } from "./HeroCarousel";
 
-/** New Land Cruiser photos first, then the cover photo of every car on the site */
+/** Newest arrivals first (Fortuner 2021, LX570), the Land Cruiser set, then the cover of every other car on show */
+const featured = ["fortuner-2021", "lexus-lx570"];
 const slides: HeroSlide[] = [
+  { src: "/media/cars/fortuner-2021/01.webp", alt: `تويوتا فورتشنر 2021 سوداء قدام واجهة ${site.name}`, pos: "58% 50%" },
+  { src: "/media/cars/lexus-lx570/01.webp", alt: `لكزس LX570 رمادية قدام واجهة ${site.name}`, pos: "55% 50%" },
   {
     src: "/media/hero/land-cruiser-01.webp",
     alt: `تويوتا لاند كروزر بيضاء قدام معرض ${site.name}`,
@@ -33,7 +36,11 @@ const slides: HeroSlide[] = [
     alt: "تويوتا لاند كروزر GXR بيضاء من الخلف",
     pos: "50% 50%",
   },
-  ...cars.map((car) => ({ src: car.images[0].src, alt: car.coverAlt })),
+  { src: "/media/cars/fortuner-2021/03.webp", alt: "تويوتا فورتشنر 2021 سوداء من الخلف وقت الغروب", pos: "50% 50%" },
+  { src: "/media/cars/lexus-lx570/03.webp", alt: "لكزس LX570 رمادية من الخلف بزاوية جانبية", pos: "55% 50%" },
+  ...cars
+    .filter((car) => !featured.includes(car.slug) && car.status !== "unavailable")
+    .map((car) => ({ src: car.images[0].src, alt: car.coverAlt })),
 ];
 
 export function Hero() {

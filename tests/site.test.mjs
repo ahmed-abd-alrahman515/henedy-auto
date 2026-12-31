@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const SITE = (process.env.SITE_URL ?? "https://heneidyauto.com").replace(/\/$/, "");
-const SLUGS = ["land-cruiser", "fortuner-black", "fortuner-silver", "corolla", "mercedes-e250", "mercedes-c180"];
+const SLUGS = ["fortuner-2021", "lexus-lx570", "land-cruiser", "fortuner-black", "fortuner-silver", "corolla", "mercedes-e250", "mercedes-c180"];
 const ROUTES = ["/", "/cars", ...SLUGS.map((s) => `/cars/${s}`)];
 
 const get = (path, headers = {}) => fetch(BASE + path, { headers, redirect: "manual" });

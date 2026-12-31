@@ -7,9 +7,11 @@ import { RequestCard } from "@/components/cars/RequestCard";
 import { buttonClass } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 
-/** Home page car grid. Sold cars are listed on /cars, not here. */
+/** Home page car grids: cars on show now (confirmed ones first), then cars not available now. */
 export function CarsGallery() {
-  const shown = cars.filter((c) => c.status !== "sold");
+  const rank = { available: 0, unknown: 1, unavailable: 2 } as const;
+  const shown = cars.filter((c) => c.status !== "unavailable").sort((a, b) => rank[a.status] - rank[b.status]);
+  const unavailable = cars.filter((c) => c.status === "unavailable");
 
   return (
     <section id="cars" aria-labelledby="cars-title" className="relative overflow-hidden bg-coal py-24 sm:py-32">
@@ -21,10 +23,10 @@ export function CarsGallery() {
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <Reveal>
             <h2 id="cars-title" className="title-metal font-display text-4xl leading-[1.3] font-bold sm:text-5xl">
-              سيارات {site.name}
+              سيارات متوفرة الآن
             </h2>
             <p className="mt-4 max-w-[34rem] text-lg text-paper/65">
-              اختار الموديل واللون، وافتح الصور. لو عايز تعرف السعر أو تتأكد إن العربية لسه موجودة، كلّمنا من نفس الصفحة.
+              عربيات {site.name} المعروضة دلوقتي. اختار الموديل واللون وافتح الصور، ولو عايز تعرف السعر أو تحجز معاينة كلّمنا من نفس الصفحة.
             </p>
           </Reveal>
           <Link href="/cars" className={buttonClass("outline", "md", "self-start md:self-auto")}>
@@ -47,6 +49,28 @@ export function CarsGallery() {
             </Reveal>
           </li>
         </ul>
+
+        {unavailable.length > 0 && (
+          <div className="mt-20 border-t border-line pt-14 sm:mt-24">
+            <Reveal>
+              <h2 id="unavailable-title" className="title-metal font-display text-3xl leading-[1.3] font-bold sm:text-4xl">
+                عربيات غير متوفرة حاليًا
+              </h2>
+              <p className="mt-4 max-w-[36rem] text-lg text-paper/65">
+                اتباعت أو مش متاحة دلوقتي. لو بتدور على نفس الموديل، ابعت لنا ونشوف لك أقرب اختيار.
+              </p>
+            </Reveal>
+            <ul aria-labelledby="unavailable-title" className="mt-10 grid gap-5 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {unavailable.map((car, i) => (
+                <li key={car.slug} className="flex">
+                  <Reveal delay={(i % 3) * 0.06} className="flex w-full">
+                    <CarCard car={car} />
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   );

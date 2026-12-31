@@ -37,12 +37,14 @@ const specRows = (s: CarSpecs, color: string) =>
     s.engineCc && { label: "سعة المحرك", value: `${num.format(s.engineCc)} سي سي` },
     s.transmission && { label: "ناقل الحركة", value: s.transmission },
     s.drivetrain && { label: "نوع الدفع", value: s.drivetrain },
+    s.license && { label: "الرخصة", value: s.license },
+    s.service && { label: "الصيانة", value: s.service },
     { label: "اللون", value: color },
     s.priceEgp && { label: "السعر", value: `${num.format(s.priceEgp)} جنيه` },
   ].filter(Boolean) as { label: string; value: string }[];
 
 const pageTitle = (car: Car) =>
-  `${car.name} ${car.color}${car.specs.year ? ` ${car.specs.year}` : ""}${car.status === "sold" ? "" : " للبيع"} في مدينة نصر - ${carLatinName(car)} | ${site.name}`;
+  `${car.name} ${car.color}${car.specs.year ? ` ${car.specs.year}` : ""}${car.status === "unavailable" ? "" : " للبيع"} في مدينة نصر - ${carLatinName(car)} | ${site.name}`;
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
@@ -52,9 +54,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const hasVideo = videos.some((v) => v.car === car.slug);
   const media = `${car.images.length > 1 ? `${car.images.length} صور حقيقية` : "صور حقيقية"}${hasVideo ? " وفيديو" : ""} من المعرض`;
   const description =
-    car.status === "sold"
-      ? `${car.name} ${car.color} اتباعت من معرض ${site.name} (${site.nameEn}) في مدينة نصر. ${media}. اسأل على واتساب عن أقرب اختيار متاح.`
-      : `${car.name} ${car.color} (${carLatinName(car)}) للبيع في معرض ${site.name} على ${site.address.street ?? "مدينة نصر"}، مدينة نصر. ${media}. اسأل عن السعر والتوافر واحجز معاينة على واتساب.`;
+    car.status === "unavailable"
+      ? `${car.name} ${car.color} غير متوفرة حاليًا في معرض ${site.name} (${site.nameEn}) في مدينة نصر. ${media}. اسأل على واتساب عن أقرب اختيار متاح.`
+      : `${car.name} ${car.color}${car.specs.year ? ` موديل ${car.specs.year}` : ""} (${carLatinName(car)}) للبيع في معرض ${site.name} على ${site.address.street ?? "مدينة نصر"}، مدينة نصر. ${media}. اسأل عن السعر والتوافر واحجز معاينة على واتساب.`;
   const image = { url: `/media/cars/${car.slug}/og.jpg`, width: 1200, height: 630, alt: car.coverAlt };
   return {
     title,
@@ -86,7 +88,7 @@ function carJsonLd(car: Car, video: (typeof videos)[number] | undefined) {
     });
   }
   const s = car.specs;
-  if (s.priceEgp && s.condition && car.status !== "sold") {
+  if (s.priceEgp && s.condition && car.status !== "unavailable") {
     graph.push({
       "@type": "Car",
       name: `${car.name} ${car.color}`,
@@ -117,10 +119,10 @@ export default async function CarPage({ params }: { params: Promise<Params> }) {
   const car = carBySlug(slug);
   if (!car) notFound();
 
-  const sold = car.status === "sold";
+  const sold = car.status === "unavailable";
   const rows = specRows(car.specs, car.color);
   const video = videos.find((v) => v.car === car.slug);
-  const others = cars.filter((c) => c.slug !== car.slug && c.status !== "sold").slice(0, 3);
+  const others = cars.filter((c) => c.slug !== car.slug && c.status !== "unavailable").slice(0, 3);
   const jsonLd = carJsonLd(car, video);
 
   return (
@@ -154,7 +156,7 @@ export default async function CarPage({ params }: { params: Promise<Params> }) {
                 {car.name} <span className="block text-3xl sm:text-4xl">{car.color}</span>
               </h1>
               <p className="mt-6 max-w-[38rem] text-lg leading-[1.9] text-paper/75">
-                {sold ? "العربية دي اتباعت. لو بتدور على نفس الموديل، اسألنا عن أقرب اختيار متاح." : car.description}
+                {sold ? "العربية دي مش متوفرة دلوقتي. لو بتدور على نفس الموديل، اسألنا عن أقرب اختيار متاح." : car.description}
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">

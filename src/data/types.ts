@@ -8,10 +8,10 @@ export interface CarImage {
 }
 
 /**
- * available = sales confirmed it can be viewed now; sold = sold (kept to show past work);
+ * available = sales confirmed it can be viewed now; unavailable = sold or not available now (listed under «غير متوفرة حاليًا»);
  * unknown = not confirmed yet (shown as "اسأل عن التوافر"). Never set available without sales.
  */
-export type CarStatus = "available" | "unknown" | "sold";
+export type CarStatus = "available" | "unknown" | "unavailable";
 
 /** Every field is optional: a field without a confirmed value is not shown. Never put 0. */
 export interface CarSpecs {
@@ -23,6 +23,10 @@ export interface CarSpecs {
   transmission?: string;
   drivetrain?: string;
   priceEgp?: number;
+  /** Licence period as the owner wrote it, e.g. "سنتين" */
+  license?: string;
+  /** Service history as the owner wrote it, e.g. "صيانات توكيل" */
+  service?: string;
 }
 
 export interface Car {

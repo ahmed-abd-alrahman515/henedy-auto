@@ -28,8 +28,8 @@ const montserrat = Montserrat({
 });
 
 const title = `${site.name} | معرض سيارات في مدينة نصر - ${site.nameEn}`;
-const description = `${site.name} (${site.alternateName} - ${site.nameEn}) معرض سيارات جديدة ومستعملة على طريق شينزو آبي في مدينة نصر بالقاهرة. صور حقيقية من المعرض لعربيات تويوتا ومرسيدس، واسأل على واتساب أو احجز ميعاد معاينة.`;
-const schemaDescription = `${site.name} (${site.nameEn}) معرض سيارات جديدة (زيرو) ومستعملة في مدينة نصر بالقاهرة، متخصص في تويوتا لاند كروزر وفورتشنر ومعاه اختيارات من مرسيدس بنز. المعاينة في المعرض بعد التواصل على واتساب أو التليفون.`;
+const description = `${site.name} (${site.alternateName} - ${site.nameEn}) معرض سيارات جديدة ومستعملة على طريق شينزو آبي في مدينة نصر بالقاهرة. صور حقيقية من المعرض لعربيات تويوتا ولكزس ومرسيدس، واسأل على واتساب أو احجز ميعاد معاينة.`;
+const schemaDescription = `${site.name} (${site.nameEn}) معرض سيارات جديدة (زيرو) ومستعملة في مدينة نصر بالقاهرة، متخصص في تويوتا لاند كروزر وفورتشنر ومعاه اختيارات من لكزس ومرسيدس بنز. المعاينة في المعرض بعد التواصل على واتساب أو التليفون.`;
 
 export const metadata: Metadata = {
   metadataBase: site.url ? new URL(site.url) : undefined,
@@ -114,6 +114,7 @@ const jsonLd = {
       areaServed: addressText,
       brand: [
         { "@type": "Brand", name: "Toyota" },
+        { "@type": "Brand", name: "Lexus" },
         { "@type": "Brand", name: "Mercedes-Benz" },
       ],
       sameAs: [site.social.facebook, site.social.instagram, site.social.tiktok].filter(Boolean),

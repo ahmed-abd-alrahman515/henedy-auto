@@ -5,8 +5,8 @@ import { Breadcrumbs } from "@/components/cars/Breadcrumbs";
 import { CarCard } from "@/components/cars/CarCard";
 import { RequestCard } from "@/components/cars/RequestCard";
 
-const title = `سيارات للبيع في مدينة نصر: تويوتا ومرسيدس | ${site.name}`;
-const description = `كل العربيات المعروضة في ${site.name} (${site.nameEn}) بمدينة نصر: تويوتا لاند كروزر وفورتشنر وكورولا ومرسيدس بنز. لكل عربية صفحة بصورها، واسأل عن السعر والتوافر على واتساب.`;
+const title = `سيارات للبيع في مدينة نصر: تويوتا ولكزس ومرسيدس | ${site.name}`;
+const description = `كل العربيات المعروضة في ${site.name} (${site.nameEn}) بمدينة نصر: تويوتا لاند كروزر وفورتشنر وكورولا ولكزس LX570 ومرسيدس بنز. لكل عربية صفحة بصورها، واسأل عن السعر والتوافر على واتساب.`;
 
 export const metadata: Metadata = {
   title,
@@ -25,8 +25,8 @@ export const metadata: Metadata = {
 };
 
 export default function CarsPage() {
-  const onShow = cars.filter((c) => c.status !== "sold");
-  const sold = cars.filter((c) => c.status === "sold");
+  const onShow = cars.filter((c) => c.status !== "unavailable");
+  const sold = cars.filter((c) => c.status === "unavailable");
 
   return (
     <>
@@ -63,9 +63,9 @@ export default function CarsPage() {
         <section aria-labelledby="sold-title" className="border-t border-line bg-coal py-20 sm:py-24">
           <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
             <h2 id="sold-title" className="title-metal font-display text-3xl font-bold sm:text-4xl">
-              اتباعت من المعرض
+              عربيات غير متوفرة حاليًا
             </h2>
-            <p className="mt-4 max-w-[36rem] text-lg text-paper/65">عربيات بيعت قبل كده. لو بتدور على نفس الموديل، اسألنا عن أقرب اختيار متاح.</p>
+            <p className="mt-4 max-w-[36rem] text-lg text-paper/65">عربيات اتباعت أو مش متاحة دلوقتي. لو بتدور على نفس الموديل، اسألنا عن أقرب اختيار متاح.</p>
             <ul className="mt-10 grid gap-5 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
               {sold.map((car) => (
                 <li key={car.slug} className="flex">

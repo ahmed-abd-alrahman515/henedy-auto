@@ -1,5 +1,18 @@
 # هنيدي أوتو: تقرير SEO وربط الدومين (2026-12-31)
 
+## الحالة باختصار
+
+| البند | الحالة |
+|---|---|
+| Commits | `2d2db25` (SEO + الكلمات)، `a07f843` (og:url يظهر بس لما الدومين يتحدد)، والـ commit الأخير بتاع تحديث التقرير والكلمات |
+| Typecheck / Lint / Build | ✅ نجحوا (`tsc --noEmit`، `eslint`، `next build`: 16 صفحة) |
+| Vercel Production | ✅ اتعمل deploy واتأكدت منه live على henedy-auto.vercel.app (فيه `@graph`، ومفيش قسم تقييمات، وTwitter بتاع /cars صح) |
+| اختبار المتصفح (Chrome headless) | ✅ 9 صفحات × Desktop وMobile: مفيش console errors، ولا requests فاشلة، ولا scroll أفقي، والصور كلها ليها alt. الفيديوهات بتشتغل (currentTime بيتقدم). الفورم بيطلع خطأ لو فاضي، ولما يتملى بيبني رسالة واتساب صح (الإرسال نفسه متجربش). الصفحات المجهولة بترجع 404 + noindex |
+| Core Web Vitals (lab) | LCP من 0.3 لـ 1.8 ثانية، وCLS من 0 لـ 0.01، على Desktop وMobile (4G بطيء + CPU ×4). دي أرقام lab مش بيانات مستخدمين حقيقيين |
+| DNS / SSL | ⏳ **pending**: الدومين لسه بيعرض صفحة ركن Hostinger عن طريق Cloudflare |
+| Search Console: التحقق + Sitemap | ⏳ **pending**: محتاج تسجيل دخول، وبعد ما الدومين يشتغل |
+| أدوات SEO | GSC MCP: متركّب بس **مش متوصّل** (ملف `client_secrets.json` ناقص). OpenSEO: **محتاج OAuth** (من `/mcp`). SEO GEO Optimizer: ✅ اشتغل (كل البوتات allow، ومفيش أخطاء schema؛ نتايج author/date متنفعش لمعرض عربيات ومش هنخترع تواريخ) |
+
 ## 1. اللي اتنفذ في الكود
 
 | البند | الحالة |
@@ -35,7 +48,7 @@
 1. Add ← `heneidyauto.com`، وخليه هو الـ Primary.
 2. Add ← `www.heneidyauto.com` ← اختار **Redirect to heneidyauto.com** (308).
 3. انسخ القيم اللي Vercel هيعرضها بالظبط (A للـ apex وCNAME للـ www).
-4. Settings ← Environment Variables ← `NEXT_PUBLIC_SITE_URL` = `https://heneidyauto.com` (Production) ← Redeploy.
+4. **لسه متحطش** `NEXT_PUBLIC_SITE_URL`. لو اتحط قبل ما الدومين يشتغل، الـ canonical هيشاور على صفحة الركن اللي عليها noindex.
 
 **Cloudflare:** heneidyauto.com ← DNS ← Records
 1. ريكورد `@` من نوع A: عدّل القيمة للي Vercel اداها، وخلي Proxy status = **DNS only** (السحابة رمادي).
@@ -44,7 +57,10 @@
 4. متلمسش MX وSPF وDMARC ولا أي TXT تاني.
 5. SSL/TLS: مع DNS only مش مهم الإعداد. لو شغّلت Proxy بعدين لازم يبقى **Full (strict)**، وإلا هيحصل redirect loop.
 
-**بعد كده أنا أتحقق من:** DNS، شهادة SSL، redirect الـ www (308 ومفيش loop)، وإن الـ canonical والـ sitemap طالعين على الدومين الجديد.
+**الترتيب الإلزامي بعد DNS:**
+1. أتحقق إن `https://heneidyauto.com` بيعرض موقع Vercel (من أكتر من resolver، لأن فيه كاش قديم لسه بيرجّع نيم سيرفرز Hostinger)، وإن SSL شغال، وإن `www` بيعمل 308 للدومين الأساسي من غير loop.
+2. بعد كده بس: Vercel ← Settings ← Environment Variables ← `NEXT_PUBLIC_SITE_URL` = `https://heneidyauto.com` (Production) ← Redeploy.
+3. أتحقق إن الـ canonical وog:url والـ sitemap وrobots طالعين على الدومين الجديد live، وبعدها نبدأ في Search Console.
 
 ## 4. Google Search Console (بعد ما الموقع يشتغل على الدومين)
 
@@ -56,7 +72,7 @@
 
 ## 5. Local SEO وخطة النمو
 
-1. **Google Business Profile:** لازم يكون Business Profile حقيقي ومتأكد منه بنفس الاسم «هنيدي أوتو» ونفس الرقم 01016364393 والعنوان «طريق شينزو آبي، مدينة نصر» ونفس الـ pin. التصنيف Car dealer، والتصنيفات الإضافية Used car dealer وToyota dealer **بس لو كان وكيل فعلًا** (غالبًا مش وكيل، فمتستخدمهاش). حط رابط الموقع، وصور حقيقية للواجهة والعربيات، وساعات العمل بعد ما تتأكد من ميعاد الفتح.
+1. **Google Business Profile:** لازم يكون Business Profile حقيقي ومتأكد منه بنفس الاسم «هنيدي أوتو» ونفس الرقم 01016364393 والعنوان «طريق شينزو آبي، مدينة نصر» ونفس الـ pin. التصنيف Car dealer، وUsed car dealer كتصنيف إضافي. أما Toyota dealer فيتحط **بس لو المعرض معتمد رسميًا من تويوتا**. حط رابط الموقع، وصور حقيقية للواجهة والعربيات، وساعات العمل بعد ما تتأكد من ميعاد الفتح.
 2. **فيسبوك وإنستجرام:** حط `https://heneidyauto.com` في الـ Website وفي البايو، وفي كل بوست عربية حط رابط صفحتها (مثلًا `heneidyauto.com/cars/land-cruiser`).
 3. **الفيديوهات:** الفيديوهات الحقيقية للعربيات تتنشر على فيسبوك وإنستجرام ويوتيوب Shorts، وفي الوصف اسم العربية ومدينة نصر ورابط صفحتها. ولما الفيديوهات الأصلية توصل نبدّلها في الموقع ونضيف VideoObject بتاريخ رفع حقيقي.
 4. **البراند:** «هنيدي» لوحدها بيطلع فيها الفنان محمد هنيدي، فاكتب دايمًا «هنيدي أوتو | Heneidy Auto» بالشكلين. وكلمة «هنيدي اوتو» لسه ملهاش اقتراحات في جوجل، يعني البراند لسه بيبني حضوره، وتكرار نفس الاسم في كل حتة هو أهم حاجة.

@@ -179,6 +179,7 @@ os.makedirs(f"{OUT}/logos", exist_ok=True)
 sq.resize((512, 512), Image.LANCZOS).save(f"{OUT}/logos/mh-mark.png", optimize=True)
 sq.save(f"{SCR}/mh-full.png")
 
+# Site icons now come from the owner's chosen logo: run scripts/make_icons.py after this script.
 APP = r"D:/هنيدي-كار/heneidy-auto/src/app"
 for name, size, pad in [("icon.png", 512, 0.14), ("apple-icon.png", 180, 0.16)]:
     bg = Image.new("RGBA", (size, size), (0, 0, 0, 255))

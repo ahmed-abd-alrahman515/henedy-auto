@@ -64,6 +64,8 @@ export const media = {
   logo: "/media/logos/mh-mark.png",
   /** Brand-guide version for light backgrounds (black M) */
   logoLight: "/media/logos/mh-mark-light.png",
+  /** Logo for Google (schema.org logo): full mark on black, readable on Google's white background */
+  logoSquare: "/media/logos/mh-logo-square.png",
   hero: {
     videoLandscape: "/media/videos/hero-desktop.mp4",
     videoPortrait: "/media/videos/hero-mobile.mp4",

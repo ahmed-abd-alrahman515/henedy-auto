@@ -101,7 +101,7 @@ const jsonLd = {
       alternateName: site.searchNames,
       description: schemaDescription,
       telephone: site.phoneIntl,
-      ...(site.url ? { url: site.url, image: `${site.url}${media.ogImage}`, logo: `${site.url}${media.logo}` } : {}),
+      ...(site.url ? { url: site.url, image: `${site.url}${media.ogImage}`, logo: `${site.url}${media.logoSquare}` } : {}),
       address: {
         "@type": "PostalAddress",
         ...(site.address.street ? { streetAddress: site.address.street } : {}),

@@ -56,8 +56,31 @@ npx tsc --noEmit
 ## SEO
 
 - الـ title والـ description والـ keywords في `src/app/layout.tsx` (عربي وإنجليزي: هنيدي أوتو، أبو هنيدي أوتو، Heneidy Auto، معرض سيارات/عربيات مدينة نصر).
-- قسم «أسئلة بتتسأل كتير» في `src/components/sections/Faq.tsx`: الإجابات فيها حقايق مؤكدة بس (المكان، الاسم، التليفون، المعاينة). متضيفش أسعار أو مواعيد أو حالة توفر غير لما تتأكد.
-- وصف الـ JSON-LD (`schemaDescription`) متساب زي ما هو لحد ما تعديلات الـ schema تتوافق عليها.
+- الأسئلة الشائعة في `src/data/faq.ts`، وهي نفس اللي بتظهر في الموقع وفي نسخة الـ Markdown. الإجابات فيها حقايق مؤكدة بس (المكان، الاسم، التليفون، المعاينة). متضيفش أسعار أو مواعيد أو حالة توفر غير لما تتأكد.
+- الـ JSON-LD: `AutoDealer` و`WebSite` في `src/app/layout.tsx`، و`BreadcrumbList` و`VideoObject` في صفحات العربيات. الـ schema بتاع العربية (`Car` + `Offer`) بيظهر لوحده أول ما `specs.priceEgp` و`specs.condition` يتحطوا في `src/data/cars.ts`.
+- لو ضفت فيديو جديد في `src/data/videos.ts`، حط `uploadDate` (يوم ما اتنشر على الموقع) و`durationSec`.
+
+## للـ AI agents
+
+كل اللي تحت ده بيتبني من نفس بيانات `src/config` و`src/data`، يعني مش محتاج تعدّل فيه حاجة بإيدك:
+
+| الرابط | فيه إيه |
+|---|---|
+| `/llms.txt` | دليل مختصر للموقع ([llmstxt.org](https://llmstxt.org)) |
+| أي صفحة مع `Accept: text/markdown`، أو `/index.md` و`/cars.md` و`/cars/<slug>.md` | نسخة Markdown من الصفحة (`noindex`، ومعاها canonical للصفحة الأصلية) |
+| `/.well-known/search?q=...` | بحث في الموقع، والنتيجة Markdown |
+| `/.well-known/agent-skills/index.json` | Agent Skill بيشرح إزاي الـ agent يدوّر على عربية ويوصّل العميل للمعرض على واتساب |
+| `/.well-known/ai-catalog.json` و`/.well-known/api-catalog` | ARD وRFC 9727 |
+| `src/components/AgentTools.tsx` | أدوات WebMCP، كلها قراءة بس، وبتشتغل بس في المتصفحات اللي بتدعم الـ API |
+| `src/app/robots.txt/route.ts` | `Content-Signal: search=yes, ai-input=yes, ai-train=no` |
+
+## الاختبارات
+
+```bash
+npm run typecheck && npm run lint
+NEXT_PUBLIC_SITE_URL=https://heneidyauto.com npm run build && npx next start -p 3000
+BASE_URL=http://localhost:3000 npm test           # أو BASE_URL=https://heneidyauto.com npm test
+```
 
 ## الثيم (Dark / Light)
 

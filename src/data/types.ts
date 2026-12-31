@@ -56,4 +56,8 @@ export interface Video {
   aspect: number;
   /** car slug, used for the inquiry button inside the player */
   car?: string;
+  /** When the file was first published on the site (ISO 8601), for VideoObject */
+  uploadDate: string;
+  /** Length in seconds, measured with ffprobe */
+  durationSec: number;
 }

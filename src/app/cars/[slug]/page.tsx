@@ -5,6 +5,7 @@ import { fullAddress, maps, site } from "@/config/site";
 import { carBySlug, cars } from "@/data/cars";
 import type { Car, CarSpecs } from "@/data/types";
 import { videos } from "@/data/videos";
+import { carLatinName, videoDescription } from "@/lib/agent-content";
 import { similarMessage, whatsappLink } from "@/lib/whatsapp";
 import { Breadcrumbs } from "@/components/cars/Breadcrumbs";
 import { CarCard, StatusBadge } from "@/components/cars/CarCard";
@@ -41,14 +42,19 @@ const specRows = (s: CarSpecs, color: string) =>
   ].filter(Boolean) as { label: string; value: string }[];
 
 const pageTitle = (car: Car) =>
-  `${car.name} ${car.color}${car.specs.year ? ` ${car.specs.year}` : ""} في مدينة نصر | ${site.name}`;
+  `${car.name} ${car.color}${car.specs.year ? ` ${car.specs.year}` : ""}${car.status === "sold" ? "" : " للبيع"} في مدينة نصر - ${carLatinName(car)} | ${site.name}`;
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const car = carBySlug(slug);
   if (!car) return {};
   const title = pageTitle(car);
-  const description = `${car.name} ${car.color} في معرض ${site.name} (${site.nameEn}) بمدينة نصر، القاهرة. ${car.images.length > 1 ? `${car.images.length} صور حقيقية` : "صور حقيقية"} من المعرض. اسأل عن السعر والتوافر واحجز ميعاد معاينة على واتساب.`;
+  const hasVideo = videos.some((v) => v.car === car.slug);
+  const media = `${car.images.length > 1 ? `${car.images.length} صور حقيقية` : "صور حقيقية"}${hasVideo ? " وفيديو" : ""} من المعرض`;
+  const description =
+    car.status === "sold"
+      ? `${car.name} ${car.color} اتباعت من معرض ${site.name} (${site.nameEn}) في مدينة نصر. ${media}. اسأل على واتساب عن أقرب اختيار متاح.`
+      : `${car.name} ${car.color} (${carLatinName(car)}) للبيع في معرض ${site.name} على ${site.address.street ?? "مدينة نصر"}، مدينة نصر. ${media}. اسأل عن السعر والتوافر واحجز معاينة على واتساب.`;
   const image = { url: `/media/cars/${car.slug}/og.jpg`, width: 1200, height: 630, alt: car.coverAlt };
   return {
     title,
@@ -57,6 +63,53 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     openGraph: { type: "website", locale: "ar_EG", ...(site.url ? { url: `/cars/${car.slug}` } : {}), siteName: site.name, title, description, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
+}
+
+/**
+ * VideoObject for the car's reel, and a Car with an Offer only once sales has confirmed
+ * the price and the condition (Google's vehicle listings need both). Nothing is guessed.
+ */
+function carJsonLd(car: Car, video: (typeof videos)[number] | undefined) {
+  if (!site.url) return null;
+  const url = `${site.url}/cars/${car.slug}`;
+  const graph: object[] = [];
+  if (video) {
+    graph.push({
+      "@type": "VideoObject",
+      name: video.title,
+      description: videoDescription(video.title, car),
+      thumbnailUrl: `${site.url}${video.poster}`,
+      contentUrl: `${site.url}${video.src}`,
+      uploadDate: video.uploadDate,
+      duration: `PT${video.durationSec}S`,
+      inLanguage: "ar",
+    });
+  }
+  const s = car.specs;
+  if (s.priceEgp && s.condition && car.status !== "sold") {
+    graph.push({
+      "@type": "Car",
+      name: `${car.name} ${car.color}`,
+      alternateName: carLatinName(car),
+      brand: { "@type": "Brand", name: car.brand },
+      model: car.model,
+      color: car.color,
+      url,
+      image: car.images.map((i) => `${site.url}${i.src}`),
+      ...(s.year ? { vehicleModelDate: String(s.year) } : {}),
+      ...(s.mileageKm ? { mileageFromOdometer: { "@type": "QuantitativeValue", value: s.mileageKm, unitCode: "KMT" } } : {}),
+      ...(s.transmission ? { vehicleTransmission: s.transmission } : {}),
+      itemCondition: s.condition === "مستعملة" ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition",
+      offers: {
+        "@type": "Offer",
+        price: s.priceEgp,
+        priceCurrency: "EGP",
+        ...(car.status === "available" ? { availability: "https://schema.org/InStock" } : {}),
+        seller: { "@id": `${site.url}/#dealer` },
+      },
+    });
+  }
+  return graph.length ? { "@context": "https://schema.org", "@graph": graph } : null;
 }
 
 export default async function CarPage({ params }: { params: Promise<Params> }) {
@@ -68,9 +121,13 @@ export default async function CarPage({ params }: { params: Promise<Params> }) {
   const rows = specRows(car.specs, car.color);
   const video = videos.find((v) => v.car === car.slug);
   const others = cars.filter((c) => c.slug !== car.slug && c.status !== "sold").slice(0, 3);
+  const jsonLd = carJsonLd(car, video);
 
   return (
     <article>
+      {jsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      )}
       {/* heading: the model name set large behind, as in the showroom's posts */}
       <header className="relative isolate overflow-hidden pt-28 pb-10 sm:pt-32">
         <span

@@ -38,8 +38,15 @@ export function FaqExplorer({ items }: { items: FaqItem[] }) {
     return () => window.clearInterval(t);
   }, [touched, visible, hover, items.length]);
 
-  // keep the active question in view inside the box, without moving the page
+  // keep the active question in view inside the box, without moving the page.
+  // Skipped on first render: the first question is already in view, and reading
+  // offsetTop there would force a layout while the page is still loading.
+  const first = useRef(true);
   useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
     const box = list.current;
     const tab = tabs.current[active];
     if (!box || !tab) return;

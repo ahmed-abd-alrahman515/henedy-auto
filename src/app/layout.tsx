@@ -3,6 +3,8 @@ import { Montserrat, Noto_Kufi_Arabic, Noto_Sans_Arabic } from "next/font/google
 import { addressText, media, site } from "@/config/site";
 import "./globals.css";
 import { THEME_KEY, themeColor } from "@/lib/theme";
+import { searchEndpoint, searchInstructions } from "@/lib/agent-content";
+import { AgentTools } from "@/components/AgentTools";
 
 const kufi = Noto_Kufi_Arabic({
   subsets: ["arabic"],
@@ -68,6 +70,15 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   formatDetection: { telephone: true },
+  // Search for Agents: where an AI agent can search the site instead of crawling it
+  other: site.url
+    ? {
+        "agent:instructions": searchInstructions,
+        "agent:endpoint": searchEndpoint(),
+        "agent:method": "GET",
+        "agent:documentation": "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/",
+      }
+    : {},
 };
 
 export const viewport: Viewport = {
@@ -145,6 +156,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
         {children}
+        <AgentTools />
       </body>
     </html>
   );

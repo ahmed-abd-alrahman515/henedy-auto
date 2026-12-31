@@ -20,6 +20,7 @@ for (const route of ROUTES) {
     const res = await get(route);
     assert.equal(res.status, 200);
     assert.match(res.headers.get("content-type"), /text\/html/);
+    assert.equal(res.headers.get("x-robots-tag"), null, "HTML must never carry the Markdown noindex");
     // Vary on the HTML is set by Next.js itself and replaces the config header, so it is not asserted here.
     // The Markdown version is chosen by a header rewrite before any cache, and the Markdown response sends Vary: Accept.
     assert.match(res.headers.get("link") ?? "", /rel="describedby"/, "Link describedby");
@@ -93,7 +94,7 @@ test("agent discovery files", async () => {
   const body = await (await get(new URL(skill.url).pathname)).text();
   const { createHash } = await import("node:crypto");
   assert.equal(skill.digest, `sha256:${createHash("sha256").update(body, "utf8").digest("hex")}`, "skill digest");
-  const cat = await get("/.well-known/ai-catalog.json");
+  const cat = await get("/.well-known/ard.json");
   assert.match(cat.headers.get("content-type"), /application\/ai-catalog\+json/);
   assert.ok((await cat.json()).entries.length > 0);
   const api = await get("/.well-known/api-catalog");

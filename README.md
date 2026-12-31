@@ -32,7 +32,7 @@ npx tsc --noEmit
 
 الفيديوهات الموجودة دلوقتي معمولة من صور المعرض الحقيقية (حركة بطيئة وتداخل بين الصور)، لحد ما الفيديوهات الأصلية توصل.
 
-1. حط الفيديو MP4 في `public/media/videos/` وصورة أول فريم (WebP) في `public/media/posters/` **باسم ملف جديد** (المتصفح بيعمل cache لملفات `/media`، فاستبدال ملف بنفس الاسم ممكن يفضل يظهر القديم يوم).
+1. حط الفيديو MP4 في `public/media/videos/` وصورة أول فريم (WebP) في `public/media/posters/` **باسم ملف جديد** (المتصفح بيعمل cache لملفات `/media`، فاستبدال ملف بنفس الاسم ممكن يفضل يظهر القديم لحد 30 يوم، وصور `/_next/image` لحد 31 يوم).
 2. عدّل `src/data/videos.ts`. للفيديو الطولي من الموبايل خلي `aspect: 9 / 16`.
 3. نسخة ويب مضغوطة من فيديو أصلي (الأصل مبيتعدلش):
    ```bash
@@ -70,7 +70,7 @@ npx tsc --noEmit
 | أي صفحة مع `Accept: text/markdown`، أو `/index.md` و`/cars.md` و`/cars/<slug>.md` | نسخة Markdown من الصفحة (`noindex`، ومعاها canonical للصفحة الأصلية) |
 | `/.well-known/search?q=...` | بحث في الموقع، والنتيجة Markdown |
 | `/.well-known/agent-skills/index.json` | Agent Skill بيشرح إزاي الـ agent يدوّر على عربية ويوصّل العميل للمعرض على واتساب |
-| `/.well-known/ai-catalog.json` و`/.well-known/api-catalog` | ARD وRFC 9727 |
+| `/.well-known/ard.json` و`/.well-known/api-catalog` | ARD v0.91 وRFC 9727 |
 | `src/components/AgentTools.tsx` | أدوات WebMCP، كلها قراءة بس، وبتشتغل بس في المتصفحات اللي بتدعم الـ API |
 | `src/app/robots.txt/route.ts` | `Content-Signal: search=yes, ai-input=yes, ai-train=no` |
 

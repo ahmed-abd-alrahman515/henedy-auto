@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
     const agentHeaders = (md: string) => [
       {
         key: "Link",
-        value: `</llms.txt>; rel="describedby"; type="text/plain", <${md}>; rel="alternate"; type="text/markdown", </.well-known/api-catalog>; rel="api-catalog"`,
+        value: `</llms.txt>; rel="describedby"; type="text/plain", <${md}>; rel="alternate"; type="text/markdown", </.well-known/api-catalog>; rel="api-catalog", </.well-known/ard.json>; rel="ard"`,
       },
     ];
     return [

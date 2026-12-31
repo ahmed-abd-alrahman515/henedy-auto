@@ -33,7 +33,7 @@ export function CarGallery({ car }: { car: Car }) {
                 <button
                   type="button"
                   onClick={() => setLightbox(i)}
-                  aria-label={`عرض ${alt(img, i)} بحجم كامل`}
+                  aria-label={`${kindLabel[img.kind]}: عرض ${alt(img, i)} بحجم كامل`}
                   className="theme-dark group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-ink md:aspect-auto md:h-(--sh) md:w-[calc(var(--sh)*var(--ar))]"
                 >
                   <Image

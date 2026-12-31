@@ -169,7 +169,8 @@ export const videoDescription = (title: string, car?: Car) =>
 
 /* ---------- Search for Agents: GET /.well-known/search?q= ---------- */
 
-type Doc = { title: string; url: string; text: string };
+/** text is shown to the agent; keys are extra match words (other spellings, English) and never shown */
+type Doc = { title: string; url: string; text: string; keys: string };
 
 /** Arabic-aware folding: no diacritics/tatweel, one form of alef, ya and ta marbuta */
 const fold = (s: string) =>
@@ -181,25 +182,33 @@ const fold = (s: string) =>
     .replace(/ة/g, "ه");
 
 function documents(): Doc[] {
-  const contact = [
-    `العنوان ${fullAddress}`,
-    site.hours ? `مواعيد العمل ${site.hours}` : "",
-    `تليفون وواتساب ${site.phoneDisplay} ${site.phone} ${site.phoneIntl}`,
-    "رقم عنوان لوكيشن خريطة اتجاهات مواعيد phone address location whatsapp",
-  ].join(". ");
   return [
     {
       title: `${site.name} (${site.nameEn})`,
       url: abs("/"),
-      text: `${site.searchNames.join(" ")} معرض سيارات عربيات ${site.sells.join(" ")} تويوتا مرسيدس car showroom dealer Nasr City Cairo Toyota Mercedes`,
+      text: `${site.name} معرض سيارات في ${site.address.locality}، ${site.address.region}، بيبيع ${site.sells.join(" و")}. متخصص في تويوتا، خصوصًا لاند كروزر وفورتشنر، ومعاه اختيارات من مرسيدس بنز.`,
+      keys: `${site.searchNames.join(" ")} عربيات معرض عربيات car showroom dealer Nasr City Cairo Toyota Mercedes used new`,
     },
-    { title: "التواصل والمعاينة", url: abs("/#contact"), text: contact },
+    {
+      title: "التواصل والمعاينة",
+      url: abs("/#contact"),
+      text: [
+        `العنوان: ${fullAddress}.`,
+        site.hours ? `مواعيد العمل: ${site.hours}.` : "",
+        `التليفون وواتساب: ${site.phoneDisplay} (${site.phoneIntl}).`,
+        "اتصل أو ابعت على واتساب قبل الزيارة علشان نأكد لك توافر العربية.",
+      ]
+        .filter(Boolean)
+        .join(" "),
+      keys: `${site.phone} رقم تليفون موبايل عنوان لوكيشن مكان خريطة اتجاهات مواعيد فاتح phone number address location map directions hours whatsapp`,
+    },
     ...cars.map((c) => ({
       title: `${c.name} ${c.color} (${carLatinName(c)})`,
       url: abs(`/cars/${c.slug}`),
-      text: `${c.name} ${c.color} ${carLatinName(c)} ${c.model} ${c.brand} ${statusText[c.status]}. ${c.description}`,
+      text: `${statusText[c.status]}. ${c.description}`,
+      keys: `${c.name} ${c.color} ${carLatinName(c)} ${c.model} ${c.brand} عربية سيارة للبيع for sale`,
     })),
-    ...faqs.map((f) => ({ title: f.q, url: abs("/#faq"), text: `${f.q} ${f.a}` })),
+    ...faqs.map((f) => ({ title: f.q, url: abs("/#faq"), text: f.a, keys: "" })),
   ];
 }
 
@@ -208,8 +217,8 @@ export function searchMarkdown(query: string): string {
   const scored = documents()
     .map((d) => {
       const title = fold(d.title);
-      const text = fold(d.text);
-      const score = terms.reduce((n, t) => n + (title.includes(t) ? 3 : 0) + (text.includes(t) ? 1 : 0), 0);
+      const body = fold(`${d.text} ${d.keys}`);
+      const score = terms.reduce((n, t) => n + (title.includes(t) ? 3 : 0) + (body.includes(t) ? 1 : 0), 0);
       return { d, score };
     })
     .filter((r) => r.score > 0)
@@ -221,7 +230,7 @@ export function searchMarkdown(query: string): string {
     `Query: ${query}`,
     "",
     ...(scored.length
-      ? scored.flatMap(({ d }) => [`## [${d.title}](${d.url})`, "", d.text.length > 300 ? `${d.text.slice(0, 300)}…` : d.text, ""])
+      ? scored.flatMap(({ d }) => [`## [${d.title}](${d.url})`, "", d.text, ""])
       : [`مفيش نتايج. كل العربيات: ${abs("/cars")}، والتواصل على واتساب: https://wa.me/${site.whatsapp}`, ""]),
   ].join("\n");
 }

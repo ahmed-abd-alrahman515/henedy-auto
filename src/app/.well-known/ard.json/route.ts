@@ -1,6 +1,6 @@
 import { site } from "@/config/site";
 
-/** ARD / AI Catalog manifest: lists the one agent resource this site has, its skill */
+/** ARD v0.91 manifest (https://agenticresourcediscovery.org): the one agent resource this site has, its skill */
 export function GET() {
   const host = new URL(site.url ?? "https://heneidyauto.com").host;
   const body = {
@@ -10,7 +10,7 @@ export function GET() {
       {
         identifier: `urn:air:${host}:car-inquiry:skill`,
         displayName: `${site.nameEn} car inquiry`,
-        type: "text/markdown",
+        type: 'text/markdown; profile="urn:air:agent-skills"',
         url: `${site.url ?? ""}/.well-known/agent-skills/heneidy-auto-car-inquiry/SKILL.md`,
         representativeQueries: [
           "cars for sale in Nasr City Cairo",

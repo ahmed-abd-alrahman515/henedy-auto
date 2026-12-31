@@ -219,10 +219,10 @@ export function HeroControls({ className = "" }: { className?: string }) {
               onClick={() => c.go(i)}
               aria-label={`الصورة ${i + 1} من ${c.count}`}
               aria-current={on}
-              className="group grid h-6 min-w-6 place-items-center px-1"
+              className="group grid h-6 min-w-6 place-items-center px-[5px]"
             >
               <span
-                className={`relative block h-[3px] overflow-hidden rounded-full bg-paper/25 transition-all duration-500 group-hover:bg-paper/50 ${on ? "w-9" : "w-4"}`}
+                className={`relative block h-[3px] overflow-hidden rounded-full bg-paper/25 transition-all duration-500 group-hover:bg-paper/50 ${on ? "w-9" : "w-3.5"}`}
               >
                 {on && (
                   <span
@@ -235,12 +235,12 @@ export function HeroControls({ className = "" }: { className?: string }) {
           );
         })}
       </div>
-      <div className="flex gap-3">
+      <div className="flex gap-2">
         <button
           type="button"
           onClick={c.prev}
           aria-label="الصورة السابقة"
-          className="grid size-11 place-items-center rounded-full border border-paper/25 bg-ink/30 text-paper backdrop-blur-sm transition-colors hover:border-gold hover:text-gold"
+          className="relative grid size-10 place-items-center rounded-full border border-paper/25 bg-ink/30 text-paper backdrop-blur-sm transition-colors before:absolute before:-inset-1 before:rounded-full before:content-[''] hover:border-gold hover:text-gold"
         >
           <ChevronRight size={18} aria-hidden />
         </button>
@@ -248,7 +248,7 @@ export function HeroControls({ className = "" }: { className?: string }) {
           type="button"
           onClick={c.next}
           aria-label="الصورة التالية"
-          className="grid size-11 place-items-center rounded-full border border-paper/25 bg-ink/30 text-paper backdrop-blur-sm transition-colors hover:border-gold hover:text-gold"
+          className="relative grid size-10 place-items-center rounded-full border border-paper/25 bg-ink/30 text-paper backdrop-blur-sm transition-colors before:absolute before:-inset-1 before:rounded-full before:content-[''] hover:border-gold hover:text-gold"
         >
           <ChevronLeft size={18} aria-hidden />
         </button>

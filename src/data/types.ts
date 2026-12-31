@@ -1,0 +1,59 @@
+export type ImageKind = "exterior" | "interior" | "detail";
+
+export interface CarImage {
+  src: string;
+  width: number;
+  height: number;
+  kind: ImageKind;
+}
+
+/**
+ * available = sales confirmed it can be viewed now; sold = sold (kept to show past work);
+ * unknown = not confirmed yet (shown as "اسأل عن التوافر"). Never set available without sales.
+ */
+export type CarStatus = "available" | "unknown" | "sold";
+
+/** Every field is optional: a field without a confirmed value is not shown. Never put 0. */
+export interface CarSpecs {
+  year?: number;
+  condition?: "جديدة (زيرو)" | "مستعملة";
+  trim?: string;
+  mileageKm?: number;
+  engineCc?: number;
+  transmission?: string;
+  drivetrain?: string;
+  priceEgp?: number;
+}
+
+export interface Car {
+  /** URL of the car page: /cars/<slug> */
+  slug: string;
+  /** Arabic display name, also used in the WhatsApp inquiry message */
+  name: string;
+  brand: string;
+  /** Latin model name, set large in the gallery */
+  model: string;
+  color: string;
+  status: CarStatus;
+  /** Short text from the approved content file */
+  description: string;
+  /** Text of the WhatsApp button */
+  cta: string;
+  /** Ready WhatsApp message for this car */
+  message: string;
+  /** Alt text of the first photo */
+  coverAlt: string;
+  specs: CarSpecs;
+  images: CarImage[];
+}
+
+export interface Video {
+  id: string;
+  title: string;
+  src: string;
+  poster: string;
+  /** width / height, e.g. 4 / 5 for the current reels, 9 / 16 for phone videos */
+  aspect: number;
+  /** car slug, used for the inquiry button inside the player */
+  car?: string;
+}

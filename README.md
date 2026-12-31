@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# هنيدي أوتو — Landing Page
 
-## Getting Started
+Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · Embla Carousel · Lucide.
+صفحة واحدة RTL عربي بهوية MH (الأسود والذهبي من دليل الهوية)، Dark افتراضيًا ومعاه Light mode.
 
-First, run the development server:
+## التشغيل
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
+npm run lint
+npx tsc --noEmit
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## كل البيانات في مكان واحد
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| الملف | فيه إيه |
+|---|---|
+| `src/config/site.ts` | الاسم، التليفون، واتساب، فيسبوك، إنستجرام، العنوان، رابط الخريطة وإحداثيات الـ pin |
+| `src/data/cars.ts` | السيارات وصورها (الترتيب = ترتيب العرض) |
+| `src/data/videos.ts` | فيديوهات قسم «شوفها بنفسك» |
+| `.env` → `NEXT_PUBLIC_SITE_URL` | الدومين: لازم يتحط علشان canonical وsitemap.xml وروابط OG تبقى صح |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+القيم اللي لسه مش متأكدين منها متسابة `null` ومش بتظهر على الموقع:
+- `social.instagram`: أيقونة إنستجرام مستخبية لحد ما يتحط الرابط.
+- `address.street`: اسم الشارع.
 
-## Learn More
+الخريطة: `mapsUrl` هو لينك المشاركة من Google Maps (زرار «افتح الخريطة» وبيتحط كـ `hasMap` في الـ schema)، و`mapPin` إحداثيات نفس الـ pin، ومنها بتتعمل الخريطة المدمجة وزرار «الاتجاهات». لو `mapPin` بقى `null` الخريطة بتختفي ويرجع مكانها صورة شعار MH وزرار «اطلب لوكيشن المعرض» على واتساب.
 
-To learn more about Next.js, take a look at the following resources:
+## تبديل الفيديوهات بالحقيقية
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+الفيديوهات الموجودة دلوقتي معمولة من صور المعرض الحقيقية (حركة بطيئة وتداخل بين الصور)، لحد ما الفيديوهات الأصلية توصل.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. حط الفيديو MP4 في `public/media/videos/` وصورة أول فريم (WebP) في `public/media/posters/` **باسم ملف جديد** (المتصفح بيعمل cache لملفات `/media`، فاستبدال ملف بنفس الاسم ممكن يفضل يظهر القديم يوم).
+2. عدّل `src/data/videos.ts`. للفيديو الطولي من الموبايل خلي `aspect: 9 / 16`.
+3. نسخة ويب مضغوطة من فيديو أصلي (الأصل مبيتعدلش):
+   ```bash
+   ffmpeg -i original.mp4 -vf "scale=-2:1280" -c:v libx264 -crf 26 -preset slow -an -movflags +faststart public/media/videos/car.mp4
+   ffmpeg -ss 0.5 -i original.mp4 -frames:v 1 -vf scale=720:-2 public/media/posters/car.webp
+   ```
 
-## Deploy on Vercel
+فيديو وصور الـ Hero وصور الواجهة واللوجو مساراتها كلها في `media` جوه `src/config/site.ts`: نسخة عرضية 16:9 للشاشات العريضة ونسخة طولية 4:5 للموبايل، ولكل واحدة poster. الفيديو بيتحمّل بعد ما الصفحة تظهر، ومش بيشتغل مع reduced-motion أو Data Saver.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## صفحات العربيات
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- كل عربية ليها صفحة بلينك ثابت: `/cars/<slug>`، زي `/cars/land-cruiser`. ينفع تحطه في الإعلانات والبوستات.
+- `/cars` فيها كل العربيات. العربيات اللي `status: "sold"` بتظهر تحت عنوان «اتباعت من المعرض»، ومش بتظهر في الصفحة الرئيسية.
+- البيانات في `src/data/cars.ts`. النصوص (الوصف، زرار واتساب، الرسالة) من ملف المحتوى المعتمد `Heneidy-Website-Content/ar-EG.json`.
+  - `status`: `"unknown"` (اسأل عن التوافر) لحد ما المبيعات تأكد. `"available"` بس بتأكيد المبيعات. `"sold"` لما تتباع.
+  - `specs`: سنة الموديل، الفئة، العداد، المحرك، الفتيس، الدفع، السعر. أي خانة فاضية مش بتظهر، ومتحطش صفر أبدًا.
+- صورة المشاركة لكل عربية: `public/media/cars/<slug>/og.jpg` (1200×630).
+- تقييمات العملاء في `src/data/reviews.ts`: حط تقييمات حقيقية بس. طول ما القايمة فاضية بتظهر كروت مكتوب عليها «نموذج».
+- إجابات لسه جاية من صاحب المعرض في `site.pending` (سنة البداية، الاستبدال، العربيات بالطلب، الفحص). طول ما هي `null` مش بتتذكر في الموقع.
+
+## SEO
+
+- الـ title والـ description والـ keywords في `src/app/layout.tsx` (عربي وإنجليزي: هنيدي أوتو، أبو هنيدي أوتو، Heneidy Auto، معرض سيارات/عربيات مدينة نصر).
+- قسم «أسئلة بتتسأل كتير» في `src/components/sections/Faq.tsx`: الإجابات فيها حقايق مؤكدة بس (المكان، الاسم، التليفون، المعاينة). متضيفش أسعار أو مواعيد أو حالة توفر غير لما تتأكد.
+- وصف الـ JSON-LD (`schemaDescription`) متساب زي ما هو لحد ما تعديلات الـ schema تتوافق عليها.
+
+## الثيم (Dark / Light)
+
+- الزرار في الـ Navbar بيبدّل `data-theme` على `<html>` وبيحفظ الاختيار في `localStorage`. أول زيارة Dark.
+- الألوان كلها CSS variables في `src/app/globals.css`: `ink` الخلفية، و`paper` الكلام، و`accent` الدهبي اللي بيتكتب بيه كلام (برونزي في الـ Light علشان يتقري)، و`on-gold` الكلام اللي فوق الدهبي.
+- أي جزء فوق صورة أو فيديو بياخد `theme-dark` علشان يفضل داكن في الوضعين: الـ Hero، والـ Navbar وهو شفاف، وكروت الفيديو، وصور المعرض، والـ lightbox، ومودال الفيديو.
+- اللوجو ليه نسختين من دليل الهوية: `mh-mark.png` للخلفيات الداكنة، و`mh-mark-light.png` للفاتحة.
+
+## سكريبتات الميديا
+
+`scripts/prepare_media.py` بيحوّل الصور الأصلية لـ WebP، ويستخرج شعار MH من ملف الهوية PDF، ويعمل الـ favicon. `scripts/build_reels.py` بيعمل الريلز المؤقتة بـ FFmpeg. الاتنين بيقروا الملفات الأصلية بس ومش بيعدلوها.

@@ -29,6 +29,18 @@ const nextConfig: NextConfig = {
       { source: "/cars/:slug([a-z0-9-]+)", headers: agentHeaders("/cars/:slug.md") },
     ];
   },
+  async redirects() {
+    return [
+      // The old Vercel address sends every visitor and crawler to the real domain, same path and query.
+      // Only this exact host: preview deployments (henedy-auto-<hash>.vercel.app) keep working.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "henedy-auto\\.vercel\\.app" }],
+        destination: "https://heneidyauto.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     const markdown = [{ type: "header" as const, key: "accept", value: "(.*)text/markdown(.*)" }];
     return {

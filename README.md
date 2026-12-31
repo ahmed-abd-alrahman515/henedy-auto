@@ -70,7 +70,8 @@ npx tsc --noEmit
 | أي صفحة مع `Accept: text/markdown`، أو `/index.md` و`/cars.md` و`/cars/<slug>.md` | نسخة Markdown من الصفحة (`noindex`، ومعاها canonical للصفحة الأصلية) |
 | `/.well-known/search?q=...` | بحث في الموقع، والنتيجة Markdown |
 | `/.well-known/agent-skills/index.json` | Agent Skill بيشرح إزاي الـ agent يدوّر على عربية ويوصّل العميل للمعرض على واتساب |
-| `/.well-known/ard.json` و`/.well-known/api-catalog` | ARD v0.91 وRFC 9727 |
+| `/.well-known/ard.json` و`/.well-known/ai-catalog.json` و`/.well-known/api-catalog` | ARD v0.91 وAI Catalog وRFC 9727 (نفس القايمة: الـ skill وسيرفر الـ MCP) |
+| `/mcp` و`/mcp/server-card` | سيرفر MCP (Streamable HTTP)، stateless وقراءة بس: `search_site` و`list_cars` و`get_page`. الكود في `src/lib/mcp.ts` |
 | `src/components/AgentTools.tsx` | أدوات WebMCP، كلها قراءة بس، وبتشتغل بس في المتصفحات اللي بتدعم الـ API |
 | `src/app/robots.txt/route.ts` | `Content-Signal: search=yes, ai-input=yes, ai-train=no` |
 

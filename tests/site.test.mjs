@@ -103,3 +103,38 @@ test("agent discovery files", async () => {
   const home = await (await get("/")).text();
   assert.match(home, /<meta name="agent:endpoint" content="[^"]+\/\.well-known\/search\?q=\{query\}"/);
 });
+
+test("MCP server: card, catalog, initialize, tools", async () => {
+  const card = await fetch(`${BASE}/mcp/server-card`);
+  assert.equal(card.status, 200);
+  assert.match(card.headers.get("content-type"), /application\/mcp-server-card\+json/);
+  assert.equal(card.headers.get("access-control-allow-origin"), "*");
+  const c = await card.json();
+  assert.equal(c.$schema, "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json");
+  assert.match(c.name, /^[a-z0-9.-]+\/[a-z0-9-]+$/);
+  assert.ok(c.description.length <= 100);
+  assert.equal(c.remotes[0].type, "streamable-http");
+  assert.equal(c.remotes[0].url, `${SITE}/mcp`);
+
+  const cat = await (await fetch(`${BASE}/.well-known/ai-catalog.json`)).json();
+  assert.ok(cat.entries.some((e) => e.type === "application/mcp-server-card+json" && e.url === `${SITE}/mcp/server-card`));
+
+  const rpc = async (body) => {
+    const r = await fetch(`${BASE}/mcp`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify(body) });
+    return { status: r.status, body: r.status === 202 ? null : await r.json() };
+  };
+  const init = await rpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } });
+  assert.equal(init.body.result.protocolVersion, "2025-06-18");
+  assert.ok(init.body.result.capabilities.tools);
+  assert.equal((await rpc({ jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
+  const list = await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+  assert.deepEqual(list.body.result.tools.map((t) => t.name).sort(), ["get_page", "list_cars", "search_site"]);
+  const search = await rpc({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "search_site", arguments: { query: "لكزس" } } });
+  assert.match(search.body.result.content[0].text, /LX570/);
+  const pageRes = await rpc({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "get_page", arguments: { path: "/cars/fortuner-2021" } } });
+  assert.match(pageRes.body.result.content[0].text, /2021/);
+  const bad = await rpc({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "get_page", arguments: { path: "/../etc" } } });
+  assert.equal(bad.body.result.isError, true);
+  assert.equal((await rpc({ jsonrpc: "2.0", id: 6, method: "nope" })).body.error.code, -32601);
+  assert.equal((await fetch(`${BASE}/mcp`)).status, 405);
+});

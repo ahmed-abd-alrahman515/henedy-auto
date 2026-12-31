@@ -159,6 +159,7 @@ export function llmsTxt(): string {
     "## Optional",
     "",
     `- [Sitemap](${abs("/sitemap.xml")})`,
+    `- [MCP server](${abs("/mcp")}): read-only tools search_site, list_cars, get_page (Streamable HTTP, card: ${abs("/mcp/server-card")})`,
     `- [Facebook](${site.social.facebook})`,
     ...(site.social.instagram ? [`- [Instagram](${site.social.instagram})`] : []),
     "",

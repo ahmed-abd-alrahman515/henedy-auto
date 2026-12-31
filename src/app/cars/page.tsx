@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ar_EG",
-    url: "/cars",
+    ...(site.url ? { url: "/cars" } : {}),
     siteName: site.name,
     title,
     description,

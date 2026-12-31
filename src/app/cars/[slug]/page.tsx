@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title,
     description,
     alternates: site.url ? { canonical: `/cars/${car.slug}` } : undefined,
-    openGraph: { type: "website", locale: "ar_EG", url: `/cars/${car.slug}`, siteName: site.name, title, description, images: [image] },
+    openGraph: { type: "website", locale: "ar_EG", ...(site.url ? { url: `/cars/${car.slug}` } : {}), siteName: site.name, title, description, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }

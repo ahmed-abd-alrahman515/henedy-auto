@@ -189,6 +189,14 @@
   filter: saturate(0.8) contrast(0.98);
 }
 
+@keyframes heroprogress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
 @keyframes scrollcue {
   0% {
     transform: translateY(-100%);

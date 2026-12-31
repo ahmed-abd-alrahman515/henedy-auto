@@ -5,13 +5,6 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { FacebookIcon } from "@/components/ui/SocialIcons";
 
-/** What a review card will hold, shown as labelled samples until real reviews are added. */
-const samples = [
-  { car: "نوع العربية اللي اشتراها", text: "هنا هيظهر رأي العميل في تجربته مع المعرض، بكلامه هو." },
-  { car: "نوع العربية اللي اشتراها", text: "هنا هيظهر تقييم عميل تاني، منقول من Google أو فيسبوك بموافقته." },
-  { car: "نوع العربية اللي اشتراها", text: "هنا هيظهر تقييم تالت، ومعاه عدد النجوم لو العميل اداها." },
-];
-
 function Stars({ n }: { n: number }) {
   return (
     <span className="flex gap-0.5 text-accent" role="img" aria-label={`${n} من 5`}>
@@ -23,7 +16,8 @@ function Stars({ n }: { n: number }) {
 }
 
 export function Reviews() {
-  const real = reviews.length > 0;
+  // Hidden until real customer reviews are added: no sample cards on the live site.
+  if (reviews.length === 0) return null;
   const reviewsUrl = `${site.social.facebook.replace(/\/$/, "")}/reviews`;
 
   return (
@@ -35,9 +29,7 @@ export function Reviews() {
               آراء عملائنا
             </h2>
             <p className="mt-4 max-w-[34rem] text-lg text-paper/65">
-              {real
-                ? `تجارب حقيقية لعملاء اشتروا من ${site.name}.`
-                : "المكان ده لتقييمات العملاء الحقيقية، وهيتملى أول ما تيجي. الكروت اللي تحت نماذج بتوضّح شكلها بس."}
+              {`تجارب حقيقية لعملاء اشتروا من ${site.name}.`}
             </p>
           </Reveal>
           <ButtonLink href={reviewsUrl} external variant="outline" icon={<FacebookIcon size={17} />} className="self-start md:self-auto">
@@ -46,38 +38,19 @@ export function Reviews() {
         </div>
 
         <ul className="mt-12 grid gap-5 md:grid-cols-3">
-          {real
-            ? reviews.map((r) => (
-                <li key={r.name + r.text.slice(0, 12)} className="card-lux flex flex-col rounded-3xl p-7">
-                  <Quote size={28} className="text-accent" aria-hidden />
-                  <blockquote className="mt-5 flex-1 text-lg leading-[1.9] text-paper/85">{r.text}</blockquote>
-                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
-                    <div>
-                      <p className="font-display font-bold">{r.name}</p>
-                      {r.car && <p className="text-sm text-paper/65">{r.car}</p>}
-                    </div>
-                    {r.rating ? <Stars n={r.rating} /> : r.source && <span className="text-xs text-paper/60">{r.source}</span>}
-                  </div>
-                </li>
-              ))
-            : samples.map((r, i) => (
-                <li key={i} className="relative flex flex-col rounded-3xl border border-dashed border-paper/20 p-7">
-                  <span className="absolute top-5 left-5 rounded-full border border-accent/50 px-2.5 py-0.5 text-xs font-bold text-accent">نموذج</span>
-                  <Quote size={28} className="text-paper/30" aria-hidden />
-                  <p className="mt-5 flex-1 text-lg leading-[1.9] text-paper/60">{r.text}</p>
-                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
-                    <div>
-                      <p className="font-display font-bold text-paper/60">اسم العميل</p>
-                      <p className="text-sm text-paper/60">{r.car}</p>
-                    </div>
-                    <span className="flex gap-0.5 text-paper/25" aria-hidden>
-                      {Array.from({ length: 5 }, (_, k) => (
-                        <Star key={k} size={15} />
-                      ))}
-                    </span>
-                  </div>
-                </li>
-              ))}
+          {reviews.map((r) => (
+            <li key={r.name + r.text.slice(0, 12)} className="card-lux flex flex-col rounded-3xl p-7">
+              <Quote size={28} className="text-accent" aria-hidden />
+              <blockquote className="mt-5 flex-1 text-lg leading-[1.9] text-paper/85">{r.text}</blockquote>
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
+                <div>
+                  <p className="font-display font-bold">{r.name}</p>
+                  {r.car && <p className="text-sm text-paper/65">{r.car}</p>}
+                </div>
+                {r.rating ? <Stars n={r.rating} /> : r.source && <span className="text-xs text-paper/60">{r.source}</span>}
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

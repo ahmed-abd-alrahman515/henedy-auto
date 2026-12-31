@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { site } from "@/config/site";
+import { media, site } from "@/config/site";
 import { cars } from "@/data/cars";
 import { Breadcrumbs } from "@/components/cars/Breadcrumbs";
 import { CarCard } from "@/components/cars/CarCard";
@@ -12,7 +12,16 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: site.url ? { canonical: "/cars" } : undefined,
-  openGraph: { type: "website", locale: "ar_EG", siteName: site.name, title, description },
+  openGraph: {
+    type: "website",
+    locale: "ar_EG",
+    url: "/cars",
+    siteName: site.name,
+    title,
+    description,
+    images: [{ url: media.ogImage, width: 1200, height: 630, alt: `سيارات معرض ${site.name} في مدينة نصر` }],
+  },
+  twitter: { card: "summary_large_image", title, description, images: [media.ogImage] },
 };
 
 export default function CarsPage() {
@@ -27,7 +36,7 @@ export default function CarsPage() {
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(55%_60%_at_50%_0%,rgb(201_154_68/0.16),transparent_70%)]"
         />
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <Breadcrumbs items={[{ href: "/", label: "الرئيسية" }, { label: "السيارات" }]} />
+          <Breadcrumbs path="/cars" items={[{ href: "/", label: "الرئيسية" }, { label: "السيارات" }]} />
           <h1 id="cars-page-title" className="title-metal mt-10 font-display text-4xl leading-[1.25] font-bold sm:text-6xl">
             سيارات {site.name}
           </h1>

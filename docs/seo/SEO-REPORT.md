@@ -1,0 +1,73 @@
+# هنيدي أوتو: تقرير SEO وربط الدومين (2026-12-31)
+
+## 1. اللي اتنفذ في الكود
+
+| البند | الحالة |
+|---|---|
+| Canonical, og:url, sitemap, robots, JSON-LD | بتتبني من `NEXT_PUBLIC_SITE_URL`. اتجربت محليًا بـ `https://heneidyauto.com` وطلعت صح في كل الصفحات |
+| Structured data | `AutoDealer` + `WebSite` مربوطين بـ `@id`، وفيهم العنوان بالشارع وإحداثيات الخريطة وفيسبوك وإنستجرام وكل أشكال كتابة اسم البراند. `BreadcrumbList` في /cars وصفحات العربيات |
+| حاجات متعمدة مش موجودة في الـ schema | مواعيد العمل (ميعاد الفتح مش مؤكد)، التقييمات، الأسعار، العروض، التوافر. ومفيش `VideoObject` لأن الفيديوهات معمولة من الصور ومالهاش تاريخ رفع حقيقي |
+| /cars | كانت بتاخد عنوان ووصف Twitter بتوع الرئيسية، ومكانش ليها صورة OG. اتصلحوا |
+| الوصف الرئيسي | اتشالت «فيديوهات حقيقية» (الفيديوهات معمولة من صور حقيقية)، واتضاف «جديدة ومستعملة» و«طريق شينزو آبي» |
+| التقييمات | القسم كله مستخبي لحد ما تتحط تقييمات حقيقية في `src/data/reviews.ts`. كروت «نموذج» اتشالت |
+| Image sitemap | 44 صورة حقيقية للعربيات في `sitemap.xml` |
+| فيسبوك | اتأكدت إن `profile.php?id=100086495135816` بيحوّل على `facebook.com/heneidyauto`، فهي نفس الصفحة |
+| الحاجات اللي كانت سليمة ومتغيرتش | H1 واحد في كل صفحة، alt لكل الصور، كل إجابات الأسئلة الشائعة موجودة في الـ HTML (9 tabpanels)، favicon وicon وapple-icon بشعار MH |
+| meta keywords | متوسعتش. الـ 200 كلمة في `KEYWORD-STRATEGY.csv` بس |
+
+## 2. سجل DNS الأصلي (قبل أي تعديل)
+
+النيم سيرفرز في الريجستري: `algin.ns.cloudflare.com` و`julissa.ns.cloudflare.com` (اتغيرت 2026-12-31 20:14 UTC). القراءة من سيرفر Cloudflare الأساسي (authoritative):
+
+| الاسم | النوع | القيمة الظاهرة | ملاحظة |
+|---|---|---|---|
+| `heneidyauto.com` | A (Proxied) | IP بتاع Cloudflare | بيعرض صفحة Hostinger «Parked Domain» وعليها noindex |
+| `www` | A/AAAA (Proxied) | IP بتاع Cloudflare | نفس صفحة الركن |
+| `heneidyauto.com` | MX | `0 .` (Null MX) | يعني مفيش إيميل |
+| `heneidyauto.com` | TXT | `v=spf1 -all` | حماية من انتحال الإيميل، **تفضل زي ما هي** |
+| `_dmarc` | TXT | `v=DMARC1; p=reject` | **تفضل زي ما هي** |
+
+من برا مقدرش أشوف كل الريكوردز. قبل أي تعديل اعمل Export من Cloudflare: DNS ← Records ← Import and Export ← Export، واحفظ الملف.
+
+## 3. ربط الدومين (محتاج تسجيل دخول منك)
+
+**Vercel:** المشروع `henedy-auto` ← Settings ← Domains
+1. Add ← `heneidyauto.com`، وخليه هو الـ Primary.
+2. Add ← `www.heneidyauto.com` ← اختار **Redirect to heneidyauto.com** (308).
+3. انسخ القيم اللي Vercel هيعرضها بالظبط (A للـ apex وCNAME للـ www).
+4. Settings ← Environment Variables ← `NEXT_PUBLIC_SITE_URL` = `https://heneidyauto.com` (Production) ← Redeploy.
+
+**Cloudflare:** heneidyauto.com ← DNS ← Records
+1. ريكورد `@` من نوع A: عدّل القيمة للي Vercel اداها، وخلي Proxy status = **DNS only** (السحابة رمادي).
+2. لو فيه AAAA على `@` أو `www`: **امسحه**. Vercel مش بيستخدم IPv6، ولو فضل جزء من الزوار هيروح لصفحة الركن.
+3. `www`: امسح الـ A/AAAA وحط CNAME بالقيمة اللي Vercel اداها، وبرضه **DNS only**.
+4. متلمسش MX وSPF وDMARC ولا أي TXT تاني.
+5. SSL/TLS: مع DNS only مش مهم الإعداد. لو شغّلت Proxy بعدين لازم يبقى **Full (strict)**، وإلا هيحصل redirect loop.
+
+**بعد كده أنا أتحقق من:** DNS، شهادة SSL، redirect الـ www (308 ومفيش loop)، وإن الـ canonical والـ sitemap طالعين على الدومين الجديد.
+
+## 4. Google Search Console (بعد ما الموقع يشتغل على الدومين)
+
+1. Add property ← **Domain** ← `heneidyauto.com` ← انسخ الـ TXT `google-site-verification=...`.
+2. Cloudflare ← DNS ← Add record ← TXT، Name `@`، والقيمة هي اللي نسختها ← Save ← Verify (ممكن ياخد دقايق).
+3. Sitemaps ← `https://heneidyauto.com/sitemap.xml` ← Submit.
+4. URL Inspection ← `https://heneidyauto.com/` ← Test live URL ← Request indexing. وكرر ده لـ `/cars` ولصفحات العربيات الست.
+5. طلب الأرشفة معناه إنك طلبت بس، مش إن الصفحة اتأرشفت. راجع Pages وHTTPS وEnhancements بعد 3 لـ 14 يوم.
+
+## 5. Local SEO وخطة النمو
+
+1. **Google Business Profile:** لازم يكون Business Profile حقيقي ومتأكد منه بنفس الاسم «هنيدي أوتو» ونفس الرقم 01016364393 والعنوان «طريق شينزو آبي، مدينة نصر» ونفس الـ pin. التصنيف Car dealer، والتصنيفات الإضافية Used car dealer وToyota dealer **بس لو كان وكيل فعلًا** (غالبًا مش وكيل، فمتستخدمهاش). حط رابط الموقع، وصور حقيقية للواجهة والعربيات، وساعات العمل بعد ما تتأكد من ميعاد الفتح.
+2. **فيسبوك وإنستجرام:** حط `https://heneidyauto.com` في الـ Website وفي البايو، وفي كل بوست عربية حط رابط صفحتها (مثلًا `heneidyauto.com/cars/land-cruiser`).
+3. **الفيديوهات:** الفيديوهات الحقيقية للعربيات تتنشر على فيسبوك وإنستجرام ويوتيوب Shorts، وفي الوصف اسم العربية ومدينة نصر ورابط صفحتها. ولما الفيديوهات الأصلية توصل نبدّلها في الموقع ونضيف VideoObject بتاريخ رفع حقيقي.
+4. **البراند:** «هنيدي» لوحدها بيطلع فيها الفنان محمد هنيدي، فاكتب دايمًا «هنيدي أوتو | Heneidy Auto» بالشكلين. وكلمة «هنيدي اوتو» لسه ملهاش اقتراحات في جوجل، يعني البراند لسه بيبني حضوره، وتكرار نفس الاسم في كل حتة هو أهم حاجة.
+5. **التقييمات:** اطلب تقييم على Google Maps من كل عميل اشترى، من غير مقابل ومن غير ما تكتب التقييم بداله. ولما يبقى فيه تقييمات بإذن أصحابها تتحط في `reviews.ts` والقسم هيظهر لوحده.
+6. **المتابعة في GSC كل أسبوع:** Impressions، Clicks، CTR، Queries، Average position، وفلتر على الكلمات اللي فيها «هنيدي» و«مدينة نصر». ممنوع backlinks مدفوعة أو spam أو تقييمات مزيفة.
+
+## 6. محتاج منك
+
+- تسجيل الدخول على Vercel وCloudflare وSearch Console (الخطوات في 3 و4).
+- ميعاد الفتح عشان تتحط ساعات العمل في الـ schema وGBP.
+- حالة كل عربية (زيرو/مستعمل)، وسنة الموديل، والعداد، والسعر، لو حابب يظهروا. الكلمات اللي عليها ⚠ في ملف الكلمات مستنية التأكيد ده.
+- التقسيط، واستبدال العربية القديمة، وجلب عربية مش موجودة، والفحص قبل البيع: كلهم `null` ومش متكتبين لحد ما تأكدهم.
+- هل المعرض وكيل معتمد ولا معرض مستقل؟
+- رابط TikTok لو موجود.

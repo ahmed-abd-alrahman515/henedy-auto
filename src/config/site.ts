@@ -7,6 +7,8 @@ export const site = {
   nameEn: "Heneidy Auto",
   /** Name on the showroom sign and in the brand guide */
   alternateName: "أبو هنيدي أوتو",
+  /** Spellings people use for the brand (Arabic and Latin), for schema alternateName only */
+  searchNames: ["أبو هنيدي أوتو", "هنيدي اوتو", "ابو هنيدي اوتو", "Heneidy Auto", "Henedy Auto", "Abu Heneidy Auto"],
   /** Production domain, e.g. https://heneidyauto.com — set NEXT_PUBLIC_SITE_URL */
   url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || null,
 

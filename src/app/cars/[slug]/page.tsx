@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title,
     description,
     alternates: site.url ? { canonical: `/cars/${car.slug}` } : undefined,
-    openGraph: { type: "website", locale: "ar_EG", siteName: site.name, title, description, images: [image] },
+    openGraph: { type: "website", locale: "ar_EG", url: `/cars/${car.slug}`, siteName: site.name, title, description, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }
@@ -88,7 +88,7 @@ export default async function CarPage({ params }: { params: Promise<Params> }) {
         </p>
 
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <Breadcrumbs items={[{ href: "/", label: "الرئيسية" }, { href: "/cars", label: "السيارات" }, { label: `${car.name} ${car.color}` }]} />
+          <Breadcrumbs path={`/cars/${car.slug}`} items={[{ href: "/", label: "الرئيسية" }, { href: "/cars", label: "السيارات" }, { label: `${car.name} ${car.color}` }]} />
 
           <div className="mt-10 grid gap-8 lg:mt-16 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">

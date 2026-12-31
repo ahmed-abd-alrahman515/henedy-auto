@@ -26,9 +26,8 @@ const montserrat = Montserrat({
 });
 
 const title = `${site.name} | معرض سيارات في مدينة نصر - ${site.nameEn}`;
-const description = `${site.name} (${site.alternateName} - ${site.nameEn}) معرض سيارات في مدينة نصر بالقاهرة. صور وفيديوهات حقيقية لعربيات تويوتا ومرسيدس من المعرض، واسأل على واتساب أو احجز ميعاد معاينة.`;
-/** JSON-LD text, unchanged until schema edits are approved */
-const schemaDescription = `${site.name} (${site.nameEn}) معرض سيارات في مدينة نصر بالقاهرة. شوف صور وفيديوهات السيارات المعروضة، وتواصل معنا على واتساب أو زورنا في المعرض للمعاينة.`;
+const description = `${site.name} (${site.alternateName} - ${site.nameEn}) معرض سيارات جديدة ومستعملة على طريق شينزو آبي في مدينة نصر بالقاهرة. صور حقيقية من المعرض لعربيات تويوتا ومرسيدس، واسأل على واتساب أو احجز ميعاد معاينة.`;
+const schemaDescription = `${site.name} (${site.nameEn}) معرض سيارات جديدة (زيرو) ومستعملة في مدينة نصر بالقاهرة، متخصص في تويوتا لاند كروزر وفورتشنر ومعاه اختيارات من مرسيدس بنز. المعاينة في المعرض بعد التواصل على واتساب أو التليفون.`;
 
 export const metadata: Metadata = {
   metadataBase: site.url ? new URL(site.url) : undefined,
@@ -55,6 +54,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ar_EG",
+    url: "/",
     siteName: site.name,
     title,
     description,
@@ -75,31 +75,59 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+/**
+ * The showroom (AutoDealer, which is also an Organization) and the website, linked by @id.
+ * Only confirmed facts: no opening hours (opening time not confirmed), no ratings, no prices.
+ */
+const dealerId = site.url ? `${site.url}/#dealer` : undefined;
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "AutoDealer",
-  name: site.name,
-  alternateName: [site.alternateName, site.nameEn],
-  description: schemaDescription,
-  telephone: site.phoneIntl,
-  ...(site.url ? { url: site.url, image: `${site.url}${media.ogImage}`, logo: `${site.url}${media.logo}` } : {}),
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: site.address.locality,
-    addressRegion: site.address.region,
-    addressCountry: site.address.countryCode,
-  },
-  ...(site.mapsUrl ? { hasMap: site.mapsUrl } : {}),
-  areaServed: addressText,
-  // Pinned to the values approved before 2026-12-31. The new Facebook/Instagram links,
-  // street and hours go into the schema only after the owner approves schema edits.
-  sameAs: ["https://www.facebook.com/profile.php?id=100086495135816"],
-  contactPoint: {
-    "@type": "ContactPoint",
-    telephone: site.phoneIntl,
-    contactType: "sales",
-    availableLanguage: ["ar"],
-  },
+  "@graph": [
+    {
+      "@type": "AutoDealer",
+      ...(dealerId ? { "@id": dealerId } : {}),
+      name: site.name,
+      alternateName: site.searchNames,
+      description: schemaDescription,
+      telephone: site.phoneIntl,
+      ...(site.url ? { url: site.url, image: `${site.url}${media.ogImage}`, logo: `${site.url}${media.logo}` } : {}),
+      address: {
+        "@type": "PostalAddress",
+        ...(site.address.street ? { streetAddress: site.address.street } : {}),
+        addressLocality: site.address.locality,
+        addressRegion: site.address.region,
+        addressCountry: site.address.countryCode,
+      },
+      ...(site.mapPin ? { geo: { "@type": "GeoCoordinates", latitude: site.mapPin.lat, longitude: site.mapPin.lng } } : {}),
+      ...(site.mapsUrl ? { hasMap: site.mapsUrl } : {}),
+      areaServed: addressText,
+      brand: [
+        { "@type": "Brand", name: "Toyota" },
+        { "@type": "Brand", name: "Mercedes-Benz" },
+      ],
+      sameAs: [site.social.facebook, site.social.instagram, site.social.tiktok].filter(Boolean),
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: site.phoneIntl,
+        contactType: "sales",
+        areaServed: site.address.countryCode,
+        availableLanguage: ["ar"],
+      },
+    },
+    ...(site.url
+      ? [
+          {
+            "@type": "WebSite",
+            "@id": `${site.url}/#website`,
+            url: `${site.url}/`,
+            name: site.name,
+            alternateName: [site.nameEn, site.alternateName],
+            inLanguage: "ar-EG",
+            publisher: { "@id": dealerId },
+          },
+        ]
+      : []),
+  ],
 };
 
 /** Runs before first paint: applies the saved theme (default dark) so there is no flash. */

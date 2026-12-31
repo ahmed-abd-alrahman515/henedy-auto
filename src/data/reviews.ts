@@ -1,6 +1,6 @@
 /**
  * Real customer reviews only, copied with the customer's OK (e.g. from Google or Facebook).
- * While this list is empty the site shows labelled sample cards ("نموذج"), never invented reviews.
+ * While this list is empty the reviews section is not shown at all.
  */
 export interface Review {
   name: string;

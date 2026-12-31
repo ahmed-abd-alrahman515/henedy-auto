@@ -8,6 +8,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${site.url}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${site.url}/cars`, changeFrequency: "weekly", priority: 0.9 },
-    ...cars.map((c) => ({ url: `${site.url}/cars/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.8 })),
+    ...cars.map((c) => ({
+      url: `${site.url}/cars/${c.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+      // the car's real photos, for Google Images
+      images: c.images.map((img) => `${site.url}${img.src}`),
+    })),
   ];
 }
